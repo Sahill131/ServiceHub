@@ -31,6 +31,7 @@ import Booking from "./controllers/Booking.js"
 import pagination from "./controllers/Pagination.js"
 import Userreviews from "./controllers/Reviews.js"
 import DeleteReview from "./controllers/DeleteReview.js"
+import Profile from "./controllers/Profile.js"
 
 
 
@@ -56,19 +57,7 @@ app.post('/check', UserLogin)
 
 app.get('/logout', UserLogout)
 
-app.get('/profile', islogin, isUser, async (req, res) => {
-
-  let user = await usermodel.findOne({ email: req.user.email, role: "User" }).populate("booking")
-
-
-
-  res.render("profile", { user,  })
-
-
-
-
-
-})
+app.get('/profile', islogin, isUser, Profile)
 
 app.get("/User/Reviews", islogin, Userreviews)
 
@@ -285,7 +274,7 @@ app.get('/worker/reject/:id', async (req, res) => {
   const id = req.params.id;
 
   const idd = await bookingmodel.findOne({ _id: id })
-  idd.Status = "Cancel"
+  idd.Status = "Rejected"
   await idd.save()
 
 //   await sendEmail({
