@@ -32,6 +32,7 @@ import pagination from "./controllers/Pagination.js"
 import Userreviews from "./controllers/Reviews.js"
 import DeleteReview from "./controllers/DeleteReview.js"
 import Profile from "./controllers/Profile.js"
+import UserReviews from "./controllers/UserReviews.js"
 
 
 
@@ -93,32 +94,7 @@ app.get('/admin/login', (req, res) => {
 
 
 
-app.post("/user/reviews", islogin, async (req, res) => {
-
-  let user = await usermodel.findOne({ email: req.user.email })
-  let { reviewname, reviews } = req.body;
-
-
-  let r = await reviewmodel.create({
-    user: user._id,
-    name: reviewname,
-    review: reviews,
-
-
-
-
-
-
-
-
-
-  })
-  user.review.push(r._id);
-  await user.save()
-
-  res.redirect("/User/Reviews")
-
-})
+app.post("/user/reviews", islogin, UserReviews)
 
 
 app.get('/worker/accept/:id', async (req, res) => {

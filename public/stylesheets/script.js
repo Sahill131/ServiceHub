@@ -133,8 +133,3 @@ gsap.from(".rbox",{
     ease:"power3.out",
 })
 
-document.querySelectorAll(".alert").forEach(function(el){
-    el.addEventListener("click",function(){
-        alert("Reviews Submitted Sucessfully")
-    })
-})
