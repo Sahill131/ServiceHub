@@ -22,6 +22,10 @@ import isUser from "./middleware/IsUser.js"
 import "dotenv/config";
 
 import sendEmail from "./utils/NodeMailer.js";
+import {
+  invalidateBookingUsersProfileCache,
+  invalidateProfileCache,
+} from "./utils/Redis.js";
 
 
 import UserAuth from "./controllers/user.control.js"
@@ -78,7 +82,7 @@ app.post('/booking', islogin, Booking)
 
 app.get('/', async (req, res) => {
   let user = await usermodel.find({ role: "User" }).populate("review")
-  res.render('index', { user,cookie: req.cookies.token })
+  res.render('index', { user, cookie: req.cookies.token })
 })
 
 app.get('/login', (req, res) => {
@@ -103,15 +107,19 @@ app.post("/user/reviews", islogin, UserReviews)
 app.get('/worker/accept/:id', WorkerAccept)
 
 
-app.get('/worker/reject/:id', WorkerReject )
+app.get('/worker/reject/:id', WorkerReject)
 
 app.get('/admin/complete/:id', async (req, res) => {
 
   const id = req.params.id;
 
-  const idd = await bookingmodel.findOne({ _id: id })
+  const idd = await bookingmodel.findOne({ _id: id }).populate("user")
+  if (!idd) {
+    return res.status(404).send("Booking not found");
+  }
   idd.Status = "Completed"
   await idd.save()
+  await invalidateBookingUsersProfileCache(idd)
   res.redirect("/admin")
 
 })
@@ -128,6 +136,7 @@ app.post("/uplaods", islogin, upload.single("images"), async (req, res) => {
   users.profilepic = req.file.filename;
 
   await users.save()
+  await invalidateProfileCache(req.user.email)
   res.redirect("/profile")
 
 
@@ -182,7 +191,7 @@ app.post("/worker/create", islogin, async (req, res) => {
 
 
 app.post('/login', async (req, res) => {
-  
+
   let { email, password } = req.body
 
   let worker = await workermodel.findOne({ email: email })
@@ -235,29 +244,29 @@ app.get("/User/Reviews/Delete/:id", DeleteReview)
 
 app.get("/User/Reviews/Edit/:id", islogin, async (req, res) => {
 
-    let id = req.params.id;
+  let id = req.params.id;
 
-    let edit = await reviewmodel.findOne({ _id: id });
+  let edit = await reviewmodel.findOne({ _id: id });
 
-    res.render("UserReview", { edit });
+  res.render("UserReview", { edit });
 
 });
 
 
 app.post("/User/Reviews/Edit/:id", islogin, async (req, res) => {
 
-    let { reviewname, reviwes } = req.body;
-    let id = req.params.id;
+  let { reviewname, reviwes } = req.body;
+  let id = req.params.id;
 
-    await reviewmodel.findByIdAndUpdate(
-        id,
-        {
-            name: reviewname,
-            review: reviwes
-        }
-    );
+  await reviewmodel.findByIdAndUpdate(
+    id,
+    {
+      name: reviewname,
+      review: reviwes
+    }
+  );
 
-    res.redirect("/User/Reviews");
+  res.redirect("/User/Reviews");
 
 });
 

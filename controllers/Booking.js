@@ -1,9 +1,9 @@
- 
- import bookingmodel from "../models/bookingmodel.js"
- import usermodel from "../models/usermodel.js"
- import workermodel from "../models/wokermodel.js"
- 
- const Booking = async (req, res) => {
+
+import bookingmodel from "../models/bookingmodel.js"
+import usermodel from "../models/usermodel.js"
+import workermodel from "../models/wokermodel.js"
+
+const Booking = async (req, res) => {
 
     let user = await usermodel.findOne({ email: req.user.email })
 
