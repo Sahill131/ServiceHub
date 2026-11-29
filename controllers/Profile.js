@@ -1,20 +1,54 @@
- import usermodel from "../models/usermodel.js"
- 
- 
- let Profile = async (req, res) => {
+import usermodel from "../models/usermodel.js";
+import redis from "../utils/Redis.js"
 
-  let user = await usermodel.findOne({ email: req.user.email, role: "User" }).populate("booking")
-
-
+const Profile = async (req, res) => {
+  // try {
+  //   const email = req.user.email;
 
 
-
-  res.render("profile", { user,  })
-
+  //   const cacheKey = `user:profile:${email}`;
 
 
+  //   const cachedUser = await redis.get(cacheKey);
+
+  //   if (cachedUser) {
 
 
-} 
+  //     const user = JSON.parse(cachedUser);
 
-export default Profile
+  //     return res.render("profile", { user });
+  //   }
+
+
+    const user = await usermodel
+      .findOne({
+        email: req.user.email,
+        role: "User",
+      })
+      .populate("booking")
+      .lean();
+
+    if (!user) {
+      return res.status(404).send("User not found");
+    }
+
+
+    // await redis.set(
+    //   cacheKey,
+    //   JSON.stringify(user),
+    //   "EX",
+    //   3600
+    // );
+
+
+
+
+    res.render("profile", { user });
+
+  // } catch (error) {
+  //   console.error(error);
+  //   res.status(500).send("Server Error");
+  }
+
+
+export default Profile;

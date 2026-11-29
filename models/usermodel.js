@@ -23,7 +23,7 @@ const userSchema = mongoose.Schema({
     role: {
         type: String,
         required: [true, "role is required"],
-        default:"User",
+        default: "User",
     },
     profilepic: {
         type: String,

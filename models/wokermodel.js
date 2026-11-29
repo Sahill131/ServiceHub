@@ -49,27 +49,28 @@ const workerSchema = new mongoose.Schema({
     default: 0
   },
 
-  role:{
-    type:String,
-    default:"worker"
+  role: {
+    type: String,
+    default: "worker"
   },
 
   description: {
     type: String
   },
 
-  profilepic:{
-    type:String,
-    default:"wdefault.jpeg"
+  profilepic: {
+    type: String,
+    default: "wdefault.jpeg"
   },
 
-  booking:[ { type:mongoose.Schema.Types.ObjectId, ref: "booking"}],
+  booking: [{ type: mongoose.Schema.Types.ObjectId, ref: "booking" }],
 
 }, {
   timestamps: true
 });
- 
+
 
 
 const workermodel = mongoose.model("Worker", workerSchema);
+workerSchema.index({email:1})
 export default workermodel;

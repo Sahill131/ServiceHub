@@ -22,10 +22,7 @@ import isUser from "./middleware/IsUser.js"
 import "dotenv/config";
 
 import sendEmail from "./utils/NodeMailer.js";
-import {
-  invalidateBookingUsersProfileCache,
-  invalidateProfileCache,
-} from "./utils/Redis.js";
+
 
 
 import UserAuth from "./controllers/user.control.js"
@@ -37,9 +34,12 @@ import Userreviews from "./controllers/Reviews.js"
 import DeleteReview from "./controllers/DeleteReview.js"
 import Profile from "./controllers/Profile.js"
 import UserReviews from "./controllers/UserReviews.js"
+import worker from "./controllers/Worker.js";
+import CreateWorker from "./controllers/CreateWorker.js";
 
 import WorkerReject from "./controllers/WorkerReject.js";
 import WorkerAccept from "./controllers/WorkerAccept.js";
+
 
 
 
@@ -119,7 +119,7 @@ app.get('/admin/complete/:id', async (req, res) => {
   }
   idd.Status = "Completed"
   await idd.save()
-  await invalidateBookingUsersProfileCache(idd)
+
   res.redirect("/admin")
 
 })
@@ -136,7 +136,7 @@ app.post("/uplaods", islogin, upload.single("images"), async (req, res) => {
   users.profilepic = req.file.filename;
 
   await users.save()
-  await invalidateProfileCache(req.user.email)
+  // await invalidateProfileCache(req.user.email)
   res.redirect("/profile")
 
 
@@ -152,42 +152,7 @@ app.get("/worker/login", (req, res) => {
 
 
 
-app.post("/worker/create", islogin, async (req, res) => {
-  let { name, email, password, service, location, experience, job, visit, price, description } = req.body;
-
-  let worker = await workermodel.findOne({ email: email })
-  if (worker) {
-    return res.status(409).send("Already Register")
-  }
-
-  bcrypt.genSalt(10, function (err, salt) {
-    bcrypt.hash(password, salt, async function (err, hash) {
-
-      let workers = await workermodel.create({
-        name,
-        email,
-        password: hash,
-        experience,
-        description,
-        visit,
-        price,
-        location,
-        job,
-        service,
-        role: "worker",
-
-      })
-
-      let token = jwt.sign({ email: email, role: workers.role, _id: workers._id }, process.env.JWTSECRET)
-      res.cookie("token", token, {
-        httpOnly: true,
-        sameSite: "strict"
-      })
-      return res.redirect("/worker/dashboard")
-    })
-
-  })
-})
+app.post("/worker/create", islogin, CreateWorker)
 
 
 app.post('/login', async (req, res) => {
@@ -218,13 +183,7 @@ app.post('/login', async (req, res) => {
 
 
 
-app.get("/worker", async (req, res) => {
-
-  let worker = await workermodel.find()
-  res.render("worker", { worker })
-
-}
-)
+app.get("/worker", worker)
 
 
 
